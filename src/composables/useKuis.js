@@ -9,7 +9,7 @@ export function useKuis() {
   const auth = useAuthStore()
 
   // status: memuat | berjalan | selesai | habis_waktu | gagal
-  const status = ref('memuat')
+  const status = ref('awal')
   const gameId = ref(null)
   const deadline = ref(null)
   const soal = ref([])
