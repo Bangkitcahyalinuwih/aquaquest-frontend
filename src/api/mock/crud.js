@@ -1,11 +1,20 @@
 import { sleep } from '../config'
 import { galat, paginasi } from './helpers'
 
+function bacaFileKeDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'))
+    reader.readAsDataURL(file)
+  })
+}
+
 /**
- * dataAwal : data awal modul
- * validasi : (data, lama) => { kolom: ['pesan'] }   objek kosong bila valid
- * bentuk   : (item) => item   melengkapi/mengubah bentuk (mis. mengubah teks menjadi angka, membuat slug)
- * urut     : (a, b) => angka   urutan daftar (bawaan: id terbaru dahulu; kartu memakai syarat XP)
+- dataAwal : data awal modul
+- validasi : (data, lama) => { kolom: ['pesan'] }   objek kosong bila valid
+- bentuk   : (item) => item   melengkapi/mengubah bentuk (mis. mengubah teks menjadi angka, membuat slug)
+- urut     : (a, b) => angka   urutan daftar (bawaan: id terbaru dahulu; kartu memakai syarat XP)
  */
 export function buatMockCrud({
   kunci,
@@ -33,12 +42,14 @@ export function buatMockCrud({
     if (Object.keys(errors).length) throw galat(422, { message: 'Data tidak valid.', errors })
   }
 
-  // File tidak bisa disimpan di localStorage; mock menyimpan alamat sementara (hidup selama tab terbuka).
-  function gabung(lama, data) {
+  // Konversi File ke Data URL agar bertahan di localStorage saat reload / ganti tampilan.
+  async function gabung(lama, data) {
     const { gambar, ...sisa } = data
     const item = { ...lama, ...sisa }
-    if (gambar instanceof File) item.gambar_url = URL.createObjectURL(gambar)
-    return bentuk(item)
+    if (gambar instanceof File) {
+      item.gambar_url = await bacaFileKeDataUrl(gambar)
+    }
+    return await bentuk(item)
   }
 
   return {
@@ -58,7 +69,7 @@ export function buatMockCrud({
       await sleep(300)
       periksa(data, null)
       const daftar = baca()
-      const item = gabung(
+      const item = await gabung(
         { id: Math.max(0, ...daftar.map((x) => x.id)) + 1, gambar_url: null },
         data,
       )
@@ -72,7 +83,7 @@ export function buatMockCrud({
       const daftar = baca()
       const lama = cari(daftar, id)
       periksa(data, lama)
-      const baru = gabung(lama, data)
+      const baru = await gabung(lama, data)
       tulis(daftar.map((x) => (x.id === lama.id ? baru : x)))
       return { data: baru }
     },
