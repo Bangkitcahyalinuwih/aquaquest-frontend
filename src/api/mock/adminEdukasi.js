@@ -28,15 +28,36 @@ function validasi(data) {
   return errors
 }
 
-function bentuk(item) {
+function bacaFileKeDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
+async function bentuk(item) {
   const biotaId = item.biota_id === '' || item.biota_id == null ? null : Number(item.biota_id)
   const biota = biotaId ? crudBiota.semua().find((b) => b.id === biotaId) : null
+
+  let gambarUrl = item.gambar_url ?? null
+  if (item.gambar instanceof File) {
+    gambarUrl = await bacaFileKeDataUrl(item.gambar)
+  } else if (typeof item.gambar === 'string' && item.gambar.startsWith('data:')) {
+    gambarUrl = item.gambar
+  }
+
+  const salinan = { ...item }
+  delete salinan.gambar
+
   return {
-    ...item,
-    slug: item.slug ?? slugify(item.judul),
+    ...salinan,
+    slug: item.slug ?? slugify(item.judul || 'item'),
     created_at: item.created_at ?? new Date().toISOString(),
     biota_id: biotaId,
     biota: biota ? { id: biota.id, slug: biota.slug, nama: biota.nama } : null,
+    gambar_url: gambarUrl,
   }
 }
 
