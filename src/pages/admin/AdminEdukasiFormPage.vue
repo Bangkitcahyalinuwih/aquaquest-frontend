@@ -1,5 +1,3 @@
-<script setup></script>
-
 <script setup>
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -26,45 +24,127 @@ biotaAdmin
   .catch(() => (daftarBiota.value = []))
 
 const kelasInput =
-  'mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary focus:ring-primary'
+  'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 </script>
 
 <template>
   <section class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-    <h1 class="text-2xl font-bold text-primary">
-      {{ mode === 'ubah' ? 'Ubah Artikel' : 'Tambah Artikel' }}
-    </h1>
+    <!-- Header Form + Tombol Kembali -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-800">
+          {{ mode === 'ubah' ? 'Ubah Artikel' : 'Tambah Artikel' }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Susun materi edukasi ekosistem laut dan hubungkan dengan spesies biota bila relevan.
+        </p>
+      </div>
+
+      <RouterLink
+        :to="{ name: 'admin-edukasi' }"
+        class="inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-800"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </svg>
+        <span>Kembali</span>
+      </RouterLink>
+    </div>
 
     <StateBlock :loading="memuat" :error="galatMuat" @retry="muatData">
-      <form class="mt-6 space-y-4 rounded-lg bg-white p-6 shadow" @submit.prevent="simpan">
-        <FormField id="judul" label="Judul" :error="errors.judul">
-          <input id="judul" v-model="form.judul" type="text" :class="kelasInput" />
-        </FormField>
+      <form
+        class="mt-6 space-y-6 rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8"
+        @submit.prevent="simpan"
+      >
+        <!-- Bagian 1: Informasi Artikel -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Informasi Artikel
+          </h2>
+          <div class="mt-4 space-y-4">
+            <FormField id="judul" label="Judul Artikel" :error="errors.judul">
+              <input
+                id="judul"
+                v-model="form.judul"
+                type="text"
+                placeholder="Contoh: Mengapa Terumbu Karang Penting bagi Ekosistem Laut?"
+                :class="kelasInput"
+              />
+            </FormField>
 
-        <FormField id="biota_id" label="Biota terkait (opsional)" :error="errors.biota_id">
-          <select id="biota_id" v-model="form.biota_id" :class="kelasInput">
-            <option value="">Artikel umum (tidak terkait biota)</option>
-            <option v-for="b in daftarBiota" :key="b.id" :value="b.id">{{ b.nama }}</option>
-          </select>
-        </FormField>
+            <FormField id="biota_id" label="Biota Terkait (Opsional)" :error="errors.biota_id">
+              <select id="biota_id" v-model="form.biota_id" :class="kelasInput">
+                <option value="">Artikel umum (tidak terkait biota)</option>
+                <option v-for="b in daftarBiota" :key="b.id" :value="b.id">{{ b.nama }}</option>
+              </select>
+            </FormField>
+          </div>
+        </div>
 
-        <FormField id="isi" label="Isi artikel" :error="errors.isi">
-          <textarea id="isi" v-model="form.isi" rows="12" :class="kelasInput"></textarea>
-        </FormField>
+        <!-- Bagian 2: Isi Materi -->
+        <div class="border-t border-slate-100 pt-6">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Konten Edukasi
+          </h2>
+          <div class="mt-4">
+            <FormField id="isi" label="Isi Artikel" :error="errors.isi">
+              <textarea
+                id="isi"
+                v-model="form.isi"
+                rows="12"
+                placeholder="Tuliskan isi lengkap materi edukasi di sini..."
+                :class="kelasInput"
+              ></textarea>
+            </FormField>
+          </div>
+        </div>
 
-        <ImageField v-model="form.gambar" :url-lama="detail?.gambar_url" :error="errors.gambar" />
+        <!-- Bagian 3: Gambar Sampul -->
+        <div class="border-t border-slate-100 pt-6">
+          <h2 class="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Gambar Sampul
+          </h2>
+          <ImageField v-model="form.gambar" :url-lama="detail?.gambar_url" :error="errors.gambar" />
+        </div>
 
-        <div class="flex items-center gap-3">
+        <!-- Tombol Aksi Form -->
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+          <RouterLink
+            :to="{ name: 'admin-edukasi' }"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>Batal</span>
+          </RouterLink>
+
           <button
             type="submit"
             :disabled="menyimpan"
-            class="rounded-md bg-primary px-5 py-2 font-semibold text-white hover:bg-cyan-800 disabled:opacity-60"
+            class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {{ menyimpan ? 'Menyimpan...' : mode === 'ubah' ? 'Simpan Perubahan' : 'Simpan' }}
+            <svg
+              v-if="menyimpan"
+              class="h-4 w-4 animate-spin"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+            </svg>
+            <svg
+              v-else
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>{{ menyimpan ? 'Menyimpan...' : mode === 'ubah' ? 'Simpan Perubahan' : 'Simpan Artikel' }}</span>
           </button>
-          <RouterLink :to="{ name: 'admin-edukasi' }" class="text-sm text-slate-600 hover:underline"
-            >Batal</RouterLink
-          >
         </div>
       </form>
     </StateBlock>
